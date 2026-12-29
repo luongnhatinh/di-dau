@@ -1,4 +1,5 @@
 const hosted = location.protocol === 'https:';
+const mapsService = '';
 let paired;
 if (hosted) {
   const match = location.hash.match(/^#maps=(\d{1,5}):([0-9a-f-]{36})$/);
@@ -37,7 +38,7 @@ function setupMaps(form, editing) {
     preview = $('#map-preview'),
     retry = $('#retry');
   const hint =
-    hosted && !paired
+    hosted && !paired && !mapsService
       ? 'Link dài có thể tự điền tên. Để lấy đủ thông tin trên máy tính, mở “Di Dau Online.cmd”.'
       : status.textContent;
   status.textContent = hint;
@@ -110,18 +111,36 @@ function setupMaps(form, editing) {
           ? 'Nhập thông tin còn thiếu hoặc chạy “Di Dau Online.cmd” trên máy tính để tự điền.'
           : 'Chạy “Mo Di Dau.cmd” trong thư mục web rồi bấm Thử lại để tự điền.';
         try {
-          const { port, token } = await getSession();
+          const remote = hosted && !paired && mapsService;
+          if (remote)
+            error =
+              'Chưa kết nối được máy chủ tra cứu. Bạn có thể thử lại hoặc nhập tay.';
+          const { port, token } = remote ? {} : await getSession();
           if (!active()) return;
-          const response = await fetch('http://127.0.0.1:' + port + '/place', {
-            method: 'POST',
-            headers: { 'X-Session': token },
-            body: url.href,
-            signal: controller.signal,
-          });
+          const response = await fetch(
+            remote
+              ? mapsService + '/place'
+              : 'http://127.0.0.1:' + port + '/place',
+            {
+              method: 'POST',
+              headers: remote
+                ? { 'Content-Type': 'application/json' }
+                : { 'X-Session': token },
+              body: remote ? JSON.stringify({ url: url.href }) : url.href,
+              signal: AbortSignal.any
+                ? AbortSignal.any([
+                    controller.signal,
+                    AbortSignal.timeout(40000),
+                  ])
+                : controller.signal,
+              referrerPolicy: 'no-referrer',
+              credentials: 'omit',
+            },
+          );
           if (!response.ok) {
             error =
               response.status === 429
-                ? 'Đang xử lý một link khác. Hãy thử lại sau vài giây.'
+                ? 'Máy chủ đang bận. Hãy thử lại sau ít phút.'
                 : 'Chưa đọc được địa điểm. Kiểm tra mạng và dùng link chia sẻ của một quán cụ thể hoặc nhập tay.';
             throw Error();
           }

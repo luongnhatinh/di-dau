@@ -26,9 +26,12 @@ function getArea(address) {
 async function lookup(url, signal) {
   let browser;
   try {
-    browser = await chromium
-      .launch({ channel: 'chrome', timeout: 7000 })
-      .catch(() => chromium.launch({ channel: 'msedge', timeout: 7000 }));
+    browser =
+      process.env.MAPS_CHROMIUM === 'bundled'
+        ? await chromium.launch({ timeout: 10000 })
+        : await chromium
+            .launch({ channel: 'chrome', timeout: 7000 })
+            .catch(() => chromium.launch({ channel: 'msedge', timeout: 7000 }));
     if (signal.aborted) throw Error();
     const page = await browser.newPage({
       locale: 'vi-VN',
@@ -39,6 +42,15 @@ async function lookup(url, signal) {
     });
     await page.route('**/*', (route) => {
       const req = route.request();
+      const target = new URL(req.url());
+      if (
+        target.protocol !== 'https:' ||
+        target.port ||
+        !/(^|\.)(google\.com|google\.com\.vn|google\.vn|googleapis\.com|gstatic\.com|googleusercontent\.com|maps\.app\.goo\.gl|goo\.gl)$/.test(
+          target.hostname,
+        )
+      )
+        return route.abort();
       if (req.isNavigationRequest() && !mapsURL(req.url()))
         return route.abort();
       return route.continue();

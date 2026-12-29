@@ -1,0 +1,31 @@
+name: Maps service check
+on:
+  push:
+    paths:
+      - Dockerfile
+      - cloud*.cjs
+      - server.cjs
+      - maps-url.js
+      - package*.json
+      - .github/workflows/maps-check.yml
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t di-dau .
+      - run: docker run --rm -v "$PWD/cloud.test.cjs:/app/cloud.test.cjs:ro" di-dau node --test cloud.test.cjs
+      - run: |
+          docker run --rm di-dau node -e "
+            (async()=>{
+              const browser=await require('playwright-core').chromium.launch()
+              const page=await browser.newPage()
+              await page.setContent('<h1>Đi Đâu</h1>')
+              require('node:assert/strict').equal(await page.innerText('h1'),'Đi Đâu')
+              await browser.close()
+            })()"
