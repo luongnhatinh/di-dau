@@ -1,0 +1,10 @@
+{
+  "name": "di-dau",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs --open"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

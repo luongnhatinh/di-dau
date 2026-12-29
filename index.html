@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Đi Đâu? • Sổ địa điểm</title>
+  <link rel="stylesheet" href="fonts.css" /><link
+    rel="stylesheet"
+    href="style.css"
+  />
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="40" height="45" viewBox="0 0 40 45">
+          <path
+            fill="#ff5736"
+            d="M20 44C15 39 1 29 1 19a19 19 0 1 1 38 0c0 10-14 20-19 25"
+          />
+          <g
+            stroke="white"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            fill="none"
+          >
+            <path d="M13 15v3m14-3v3m-13 6q6 7 12 0" />
+          </g></svg
+        >Đi Đâu<span>?</span>
+      </div>
+      <nav>
+        <button data-tab="0"><i data-i="Utensils"></i>Đồ ăn</button
+        ><button data-tab="1"><i data-i="Gamepad2"></i>Chỗ chơi</button>
+      </nav>
+      <button class="dark" id="add"><i data-i="Plus"></i>Thêm địa điểm</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="hero">
+      <div>
+        <h1></h1>
+        <p id="summary" aria-live="polite"></p>
+        <button class="primary" id="pick">
+          <i data-i="Dices"></i>Random ngay
+        </button>
+      </div>
+      <img id="art" alt="" />
+    </section>
+    <div class="heading">
+      <h2>Danh sách của tôi <span id="count"></span></h2>
+      <button id="data"><i data-i="Database"></i>Quản lý dữ liệu</button>
+    </div>
+    <section id="filters">
+      <label
+        ><i data-i="Search"></i
+        ><input
+          type="search"
+          id="query"
+          placeholder="Tìm địa điểm..."
+          aria-label="Tìm địa điểm"
+      /></label>
+      <label
+        ><i data-i="MapPin"></i
+        ><select id="area" aria-label="Khu vực"></select
+        ><i data-i="ChevronDown"></i
+      ></label>
+      <label
+        ><i data-i="LayoutGrid"></i
+        ><select id="type" aria-label="Loại hình"></select
+        ><i data-i="ChevronDown"></i
+      ></label>
+      <label
+        ><i data-i="Wallet"></i
+        ><select id="price" aria-label="Mức giá"></select
+        ><i data-i="ChevronDown"></i
+      ></label>
+      <button id="fav"><i data-i="Heart"></i>Yêu thích</button>
+    </section>
+    <div id="grid"></div>
+    <footer></footer>
+  </main>
+  <dialog>
+    <button class="circle close" aria-label="Đóng"><i data-i="X"></i></button>
+    <div id="content"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="icons.js"></script>
+  <script src="maps-url.js"></script>
+  <script src="autofill.js"></script>
+  <script src="app.js"></script>
+</html>
